@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>안부</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="brand">안부</span>
+    <button id="lang" type="button" class="quiet"></button>
+  </div>
+  <h1 id="summary" aria-live="polite"></h1>
+  <p id="checked" class="soft"></p>
+</header>
+<main>
+  <p id="demo" class="demo" hidden></p>
+  <p id="offline" class="offline" role="alert" hidden></p>
+  <ul id="places"></ul>
+  <form id="add" autocomplete="off">
+    <h2 id="add-title"></h2>
+    <div class="fields">
+      <label><span id="who-label"></span><input id="who" maxlength="40"></label>
+      <label><span id="where-label"></span><input id="where" maxlength="80" required></label>
+      <button id="find" type="submit"></button>
+    </div>
+    <p id="found-note" class="soft" role="status"></p>
+    <ul id="found"></ul>
+  </form>
+</main>
+<footer id="foot" class="soft"></footer>
+<script src="/app.js"></script>
+</body>
+</html>

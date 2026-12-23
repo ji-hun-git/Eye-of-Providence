@@ -1,0 +1,86 @@
+:root {
+  --bg: #eff3f2; --card: #ffffff; --ink: #14201d; --soft: #52615d; --line: #d5dddb;
+  --clear: #17695a; --watch: #8a5200; --watch-bg: #fff3dc; --act: #b3241b; --act-bg: #ffebe7; --on: #ffffff;
+  --hatch: #9aa8a4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101715; --card: #19221f; --ink: #e7eeeb; --soft: #a0afaa; --line: #2d3935;
+    --clear: #6cc9b2; --watch: #f2b657; --watch-bg: #33290f; --act: #ff8d80; --act-bg: #3d1a17; --on: #101715;
+    --hatch: #6d7d78;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+header, main, footer { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 20px; padding-bottom: 20px; }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+.brand { font-weight: 800; font-size: 19px; color: var(--clear); }
+h1 { font-size: clamp(27px, 6vw, 38px); line-height: 1.3; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 19px; margin: 0 0 12px; }
+p { margin: 0; }
+.soft { color: var(--soft); font-size: 15px; }
+.demo, .offline { border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; font-size: 15px; }
+.demo { background: var(--card); border: 1px dashed var(--hatch); }
+.offline { background: var(--act-bg); color: var(--act); font-weight: 600; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+#places { display: grid; gap: 12px; }
+.place { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.place.act { border: 2px solid var(--act); }
+.place.watch { border-color: var(--watch); }
+.head { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: center; }
+.who { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.state { font-weight: 700; text-align: right; }
+.act .state { color: var(--act); } .watch .state { color: var(--watch); }
+.clear .state { color: var(--clear); } .unknown .state { color: var(--soft); }
+
+/* Each state has its own shape, so colour is never the only signal. */
+.mark { width: 34px; height: 34px; display: grid; place-items: center; font-weight: 800; font-size: 20px; line-height: 1; }
+.act .mark { background: var(--act); color: var(--on); border-radius: 9px; }
+.watch .mark { background: var(--watch); color: var(--on); clip-path: polygon(50% 0, 100% 96%, 0 96%); align-items: end; padding-bottom: 4px; font-size: 17px; }
+.clear .mark { border: 7px solid var(--clear); border-radius: 50%; }
+.unknown .mark { border: 2px dashed var(--soft); border-radius: 50%; background: repeating-linear-gradient(45deg, transparent 0 4px, var(--hatch) 4px 6px); }
+
+.hazards { display: grid; gap: 10px; margin-top: 16px; }
+.hazard { border-radius: 12px; padding: 14px 16px; background: var(--bg); }
+.hazard.l2 { background: var(--act-bg); } .hazard.l1 { background: var(--watch-bg); }
+.hazard b { font-size: 18px; }
+.hazard.l0 b { font-size: 16px; font-weight: 600; }
+.do { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); font-weight: 600; }
+.do small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
+.do .own { white-space: pre-line; }
+.gap { margin-top: 14px; padding: 12px 16px; border-radius: 12px; border: 1px dashed var(--hatch); font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+details { margin-top: 12px; font-size: 15px; }
+summary { cursor: pointer; color: var(--soft); padding: 6px 0; }
+details li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--line); }
+details .remove { margin-top: 8px; }
+
+button, input { font: inherit; color: inherit; }
+button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent; font-weight: 700; cursor: pointer; background: var(--clear); color: var(--on); }
+button.quiet { background: transparent; border-color: var(--line); color: var(--ink); font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--clear); outline-offset: 2px; }
+a { color: inherit; text-underline-offset: 3px; }
+
+form { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.fields { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 10px; align-items: end; }
+label span { display: block; font-size: 15px; color: var(--soft); margin-bottom: 4px; }
+input { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hatch); background: var(--card); }
+#found-note { margin: 10px 0; min-height: 24px; }
+#found { display: grid; gap: 6px; max-height: 340px; overflow: auto; }
+#found button { width: 100%; text-align: left; background: var(--card); border-color: var(--line); color: var(--ink); padding: 8px 14px; }
+#found small { color: var(--soft); font-weight: 400; margin-left: 8px; }
+footer { padding-top: 32px; padding-bottom: 48px; }
+@media (max-width: 560px) {
+  .fields { grid-template-columns: 1fr; }
+  .head { grid-template-columns: 34px 1fr; }
+  .state { grid-column: 2; text-align: left; margin-top: -8px; }
+  .place { padding: 16px; }
+}
