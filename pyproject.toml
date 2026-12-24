@@ -20,7 +20,7 @@ anbu = "anbu.cli:main"
 packages = ["anbu"]
 
 [tool.setuptools.package-data]
-anbu = ["data/*", "web/*"]
+anbu = ["data/*", "web/*", "web/vendor/*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "anbu.__version__" }

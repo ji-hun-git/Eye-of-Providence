@@ -161,7 +161,7 @@ class KMAQuake(Source):
                 detail={"ko": f"{q['where']}, {d:,.0f}km 거리. {ko} {mmi:.0f}: {felt[0]}.",
                         "en": f"{d:,.0f} km away ({q['where']}). {en} {mmi:.0f}: {felt[1]}."},
                 source=self.id, url=self.DETAIL.format(q["id"]) if q["districts"] else self.url,
-                official=True, distance_km=d, issued=q["at"].isoformat()))
+                official=True, distance_km=d, at=(q["lat"], q["lon"]), issued=q["at"].isoformat()))
         return out
 
     def gap(self, data, place, now):
@@ -202,6 +202,11 @@ class JMAQuake(Source):
                 latest[r["eid"]]["detailed"] = detailed or known.get("detailed", False)
         return list(latest.values())
 
+    @staticmethod
+    def centre(r: dict) -> tuple[float, float] | None:
+        m = re.match(r"([+-][\d.]+)([+-][\d.]+)", r.get("cod") or "")  # "+38.3+142.1-50000/"
+        return (float(m[1]), float(m[2])) if m else None
+
     def hazards(self, data, place, now):
         out = []
         recent = [r for r in data if now - datetime.fromisoformat(r["at"]) <= DAY]
@@ -227,5 +232,5 @@ class JMAQuake(Source):
                 title={"ko": title[0].format(r.get("mag")), "en": title[1].format(r.get("mag"))},
                 detail={"ko": f"진앙 {r.get('anm') or '조사 중'}. {where[0]}(일본 기준) {ko}: {FELT[level][0]}.",
                         "en": f"{r.get('en_anm') or 'Epicentre under review'}. {where[1]} (Japanese scale) {en}: {FELT[level][1]}."},
-                source=self.id, url=self.url, official=True, issued=r["at"]))
+                source=self.id, url=self.url, official=True, issued=r["at"], at=self.centre(r)))
         return out

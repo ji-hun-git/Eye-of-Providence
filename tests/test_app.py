@@ -59,6 +59,15 @@ class Words(unittest.TestCase):
 
 
 class Server(unittest.TestCase):
+    def test_any_point_can_be_checked_and_kept(self):
+        status, found = self.call("/api/look?lat=37.75&lon=488.88&lang=ko")[:2]
+        found = found if isinstance(found, dict) else json.loads(found)
+        self.assertEqual((status, found["state"], found["code"]), (200, "clear", "KR"))
+        self.assertAlmostEqual(found["place"]["lon"], 128.88)
+        self.assertEqual(self.store.add("엄마", found["place"]).admin2, "강릉시")
+        for bad in ("lat=x&lon=1", "lat=91&lon=1", "lat=nan&lon=1", "lat=1&lon=inf", "lat=1"):
+            self.assertEqual(self.call(f"/api/look?{bad}")[0], 400, bad)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.store = Store(Path(self.tmp.name))
@@ -99,7 +108,7 @@ class Server(unittest.TestCase):
 
     def test_page_loads_nothing_from_outside(self):
         page = self.call("/")[1].decode() + self.call("/style.css")[1].decode()
-        self.assertNotRegex(page, r"(src|href)=\"https?:|url\(")
+        self.assertNotRegex(page, r"(src|href)=\"(https?:)?//|url\([\"']?(?!/[^/])|@import")
 
     def test_both_languages_have_the_same_words(self):
         js = self.call("/app.js")[1].decode()

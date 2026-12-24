@@ -107,15 +107,20 @@ class MeteoAlarm(Source):
         """Whether a warning covers the place. None if that cannot be told."""
         if w["polygons"]:
             return edge_km(place.lat, place.lon, w["polygons"]) <= MARGIN
-        here = regions(place.country, place.lat, place.lon)
-        codes, known = set(), False
+        here, codes = regions(place.country, place.lat, place.lon), MeteoAlarm.codes(w)
+        return bool(codes & here) if codes and here is not None else None
+
+    @staticmethod
+    def codes(w: dict) -> set[str]:
+        """MeteoAlarm's own codes for the regions a warning names. Empty when we know none of them."""
+        out: set[str] = set()
         for c in w["codes"]:
             kind, _, value = c.partition(":")
             if kind == "EMMA_ID" and value in eumap.zones()["shapes"]:
-                codes, known = codes | {value}, True
-            elif c in eumap.zones()["alias"]:
-                codes, known = codes | set(eumap.zones()["alias"][c]), True
-        return bool(codes & here) if known and here is not None else None
+                out.add(value)
+            else:
+                out.update(eumap.zones()["alias"].get(c, ()))
+        return out
 
     @staticmethod
     def _live(w: dict, now: datetime) -> bool:

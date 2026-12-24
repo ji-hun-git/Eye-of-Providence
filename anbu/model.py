@@ -32,6 +32,7 @@ class Hazard:
     until: str = ""
     distance_km: float | None = None
     instruction: str = ""         # the issuer's own words
+    at: tuple[float, float] | None = None  # where it is centred (lat, lon), if it has a centre
 
 
 @dataclass

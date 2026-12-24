@@ -144,6 +144,10 @@ class NWS(Source):
     def cache_key(self, place):
         return f"nws:{place.lat:.2f},{place.lon:.2f}"
 
+    @classmethod
+    def kind(cls, event: str) -> str:
+        return next((k for w, k in cls.WORDS if re.search(rf"\b{w}", event.lower())), "other")
+
     def load(self, place):
         url = f"https://api.weather.gov/alerts/active?point={place.lat:.2f},{place.lon:.2f}"
         data = json.loads(net.get(url, "application/geo+json"))
@@ -168,8 +172,7 @@ class NWS(Source):
                 level = WATCH
             else:
                 level = NOTE
-            low = event.lower()
-            kind = next((k for w, k in self.WORDS if re.search(rf"\b{w}", low)), "other")
+            kind = self.kind(event)
             out.append(Hazard(
                 key=f"nws:{event}:{p.get('senderName')}", kind=kind, level=level,
                 title={"ko": f"{kind_name(kind)['ko']} ({event})", "en": event},
@@ -231,7 +234,7 @@ class USGS(Source):
                 title={"ko": f"규모 {p['mag']:.1f} 지진", "en": f"Magnitude {p['mag']:.1f} earthquake"},
                 detail={"ko": f"{d:,.0f}km 떨어진 곳에서 발생. 추정 진도 {mmi:.0f}: {felt[0]}.",
                         "en": f"{d:,.0f} km away. Estimated intensity {mmi:.0f}: {felt[1]}."},
-                source=self.id, url=p.get("url") or self.url, distance_km=d,
+                source=self.id, url=p.get("url") or self.url, distance_km=d, at=(lat, lon),
                 issued=datetime.fromtimestamp(p["time"] / 1000, UTC).isoformat()))
         return out
 
@@ -281,7 +284,7 @@ class GDACS(Source):
                 key=f"gdacs:{e['type']}{e['id']}", kind=kind, level=level,
                 title={"ko": f"{name['ko']} ({colour} 경보)", "en": f"{name['en']} ({e['level'].lower()} alert)".capitalize()},
                 detail={"ko": f"중심까지 {d:,.0f}km. {e['title']}", "en": f"{d:,.0f} km from its centre. {e['title']}"},
-                source=self.id, url=e["url"] or self.url, distance_km=d, issued=e["updated"]))
+                source=self.id, url=e["url"] or self.url, distance_km=d, at=(e["lat"], e["lon"]), issued=e["updated"]))
         return out
 
 
@@ -323,7 +326,7 @@ class FIRMS(Source):
                 continue
             d = distance_km(place.lat, place.lon, lat, lon)
             if d <= self.NEAR:
-                near.append((d, frp, day, time.zfill(4)))
+                near.append((d, frp, day, time.zfill(4), (lat, lon)))
         if not near:
             return []
         closest = min(n[0] for n in near)
@@ -336,7 +339,7 @@ class FIRMS(Source):
                           "산불일 수도, 공장이나 소각일 수도 있습니다.",
                     "en": f"{len(near)} detections within {self.NEAR:.0f} km in 24 hours, the closest {closest:.1f} km away. "
                           "It may be a wildfire, or a factory or controlled burn."},
-            source=self.id, url=f"{self.url}#d:24hrs;@{place.lon:.1f},{place.lat:.1f},11z", distance_km=closest,
+            source=self.id, url=f"{self.url}#d:24hrs;@{place.lon:.1f},{place.lat:.1f},11z", distance_km=closest, at=min(near)[4],
             issued=f"{day}T{time[:2]}:{time[2:]}:00+00:00")]
 
 

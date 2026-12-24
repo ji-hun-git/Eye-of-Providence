@@ -18,4 +18,5 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -t .
+      - run: node --test tests/flood.test.mjs
       - run: pip install . && anbu --version

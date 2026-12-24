@@ -2,37 +2,70 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <title>섭리의 눈</title>
 <link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
-  <div class="bar">
-    <span id="brand" class="brand">섭리의 눈</span>
-    <button id="lang" type="button" class="quiet"></button>
-  </div>
-  <h1 id="summary" aria-live="polite"></h1>
-  <p id="checked" class="soft"></p>
-</header>
-<main>
-  <p id="demo" class="demo" hidden></p>
-  <p id="offline" class="offline" role="alert" hidden></p>
-  <ul id="places"></ul>
-  <form id="add" autocomplete="off">
-    <h2 id="add-title"></h2>
-    <div class="fields">
-      <label><span id="who-label"></span><input id="who" maxlength="40"></label>
-      <label><span id="where-label"></span><input id="where" maxlength="80" required></label>
-      <button id="find" type="submit"></button>
+<div id="map" role="region"></div>
+<p id="no-map" hidden></p>
+
+<section id="people">
+  <header>
+    <button id="sheet" type="button" aria-expanded="true" aria-controls="people-body"></button>
+    <div class="bar">
+      <img src="/icon.svg" alt="" width="20" height="20">
+      <span id="brand">섭리의 눈</span>
+      <button id="lang" type="button" class="plain"></button>
     </div>
-    <p id="found-note" class="soft" role="status"></p>
-    <ul id="found"></ul>
-  </form>
-</main>
-<footer id="foot" class="soft"></footer>
-<script src="/app.js"></script>
+    <h1 id="summary" aria-live="polite"></h1>
+    <p id="checked" class="soft"></p>
+  </header>
+  <div id="people-body">
+    <p id="offline" class="offline" role="alert" hidden></p>
+    <ul id="places"></ul>
+    <details id="adding">
+      <summary id="add-title"></summary>
+      <form id="add" autocomplete="off">
+        <label><span id="who-label"></span><input id="who" maxlength="40"></label>
+        <label><span id="where-label"></span><input id="where" maxlength="80" required></label>
+        <button id="find" type="submit"></button>
+        <p id="found-note" class="soft" role="status"></p>
+        <ul id="found"></ul>
+      </form>
+    </details>
+    <section id="layers">
+      <h2 id="layers-title"></h2>
+      <ul id="layer-list"></ul>
+      <div id="base" role="group"></div>
+    </section>
+    <p id="demo" class="soft foot" hidden></p>
+    <p id="foot" class="soft foot"></p>
+  </div>
+</section>
+
+<section id="card" hidden></section>
+
+<div id="telemetry" role="status" hidden></div>
+
+<div id="tools" role="group">
+  <button id="home" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg></button>
+  <button id="tilt" type="button"><svg viewBox="0 0 24 24"><path d="m2.500 19 6.500-11 4 6.500 2-3 6.500 7.500z"/></svg></button>
+  <button id="north" type="button"><svg viewBox="0 0 24 24"><path d="m12 3 4.500 9h-9z" class="full"/><path d="m12 21 4.500-9h-9z"/></svg></button>
+  <button id="nearer" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="farther" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+</div>
+
+<div id="time">
+  <button id="play" type="button"></button>
+  <output id="when" for="hours"></output>
+  <div class="track"><svg id="ticks" preserveAspectRatio="none" aria-hidden="true"></svg><input id="hours" type="range" min="0" max="288" value="288" step="1"></div>
+  <div id="readout" aria-hidden="true"></div>
+</div>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

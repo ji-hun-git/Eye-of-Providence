@@ -10,7 +10,7 @@ from anbu.text import SOURCE, STATE, advice, guide_url, share
 def report(r: Report, lang: str) -> dict:
     serious = next((h for h in r.hazards if h.level >= WATCH), None)
     return {
-        "id": r.place.id, "who": r.place.who, "name": r.place.name,
+        "id": r.place.id, "who": r.place.who, "name": r.place.name, "lat": r.place.lat, "lon": r.place.lon,
         "where": " ".join(x for x in (r.place.admin1, r.place.admin2) if x and x != r.place.name),
         "state": r.state, "label": STATE[r.state][lang],
         "share": share(r.place.name, serious.title if serious else None)[lang],
@@ -18,7 +18,7 @@ def report(r: Report, lang: str) -> dict:
         "hazards": [{
             "kind": h.kind, "level": h.level, "title": h.title[lang], "detail": h.detail[lang],
             "advice": advice(h.kind)[lang] if h.level >= WATCH else "", "instruction": h.instruction,
-            "official": h.official, "source": SOURCE[h.source][lang], "url": h.url, "issued": h.issued, "until": h.until,
+            "official": h.official, "source": SOURCE[h.source][lang], "url": h.url, "issued": h.issued, "until": h.until, "at": h.at,
         } for h in r.hazards],
         "sources": [{
             "id": s.id, "name": SOURCE[s.id][lang], "status": s.status, "error": s.error,

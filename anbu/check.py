@@ -30,13 +30,18 @@ class Checker:
     def ask(self, source, place: Place) -> SourceResult:
         if isinstance(source, sources.NoLocal):
             return SourceResult(source.id, "unsupported")
+        found = self.recall(source, place)
+        return self.meanwhile(source, place) if found is None else self.answer(source, place, *found, self.clock())
+
+    def recall(self, source, place: Place) -> tuple | None:
+        """(when, data, error): the kept answer if it is fresh, else a new one. None if that takes too long."""
         key = source.cache_key(place)
         with self.guard:
             lock = self.locks.setdefault(key, threading.Lock())
         # Whoever comes while a slow source is loading waits only for what is left of the patience.
         spent = time.monotonic() - self.begun.get(key, time.monotonic())
         if not lock.acquire(timeout=-1 if self.patience is None else max(0.0, self.patience - spent)):
-            return self.meanwhile(source, place)
+            return None
         self.begun[key] = time.monotonic()
         try:
             now = self.clock()
@@ -58,7 +63,14 @@ class Checker:
         finally:
             self.begun.pop(key, None)
             lock.release()
-        return self.answer(source, place, at, data, error, now)
+        return at, data, error
+
+    def usable(self, source, place: Place, found: tuple | None) -> tuple:
+        """(status, when, data) without reading it for one place: what the globe needs."""
+        at, data, error = found or (*self.cache.get(source.cache_key(place), (None, None)), "still loading")
+        if at is None or (self.clock() - at).total_seconds() > max(source.max_age, source.ttl):
+            return ("failed" if found else "loading"), at, None
+        return ("stale" if error else "ok"), at, data
 
     def meanwhile(self, source, place: Place) -> SourceResult:
         """While a source is still being asked: its last answer if that is recent enough."""

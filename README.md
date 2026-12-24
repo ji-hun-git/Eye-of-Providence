@@ -4,13 +4,15 @@
 
 **Is everyone you care about safe right now?**
 
-Add the places where your family and friends are. Eye of Providence checks official warnings, earthquakes, cyclones and floods, fires and fine dust. When something is wrong it says why, says what to do, and has a message ready so you can check in.
+Add the places where your family and friends are. Eye of Providence checks official warnings, earthquakes, cyclones and floods, fires and fine dust. See the world's hazards and your people together on a 3D globe with real terrain. When something is wrong it says why, says what to do, and has a message ready so you can check in.
 
 The Eye of Providence is the symbol of an eye that sees everything. This one **tells you when it could not see.** The command is `anbu`, the Korean word for asking after someone.
 
-![Eye of Providence demo: Gangneung is marked Act now for a heavy snow warning, Buffalo is on Watch for wind, and Mokpo could not be fully checked because the KMA did not answer](docs/screen-en.jpg)
+![Eye of Providence demo: a 3D globe with earthquakes, fires and warnings, and the state of each person on the left](docs/screen-en.jpg)
 
-<sub>Made-up data. See it with `anbu serve --demo`.</sub>
+![50 mm of rain an hour calculated on the real terrain of Gangneung: the valleys where water gathers, and its depth at the chosen spot](docs/flood-ko.jpg)
+
+<sub>The people and their dangers are made up; the globe shows real data. See it with `anbu serve --demo`.</sub>
 
 ## The one rule
 
@@ -45,6 +47,34 @@ anbu watch          # checks every 10 minutes
 ```
 
 You get a message when a danger appears or grows, when it is over, and when a source has been silent for an hour. The computer must be on, with `anbu watch` running.
+
+## The globe
+
+- **Real terrain.** Mountains and sea floor are drawn from elevation data at true height. Point at a spot for its height or depth, or switch to "Elevation" to see it in colour.
+- **Live data.** Earthquakes, cyclones, floods, volcanoes, fires, weather warnings, rain and snow. Each one says whether it was checked, is loading, or could not be checked, so an empty map never passes for a safe one.
+- **Blind spots.** Countries whose official warnings cannot be read are hatched, so the map also shows what is not known.
+- **Check anywhere.** Click any point on Earth and it is checked just like your own places. Within 5 km of a border it says that the neighbour's warnings were not checked.
+- **Rain experiment.** Let rain fall on the real ground of a place and see where the water gathers.
+- **Connections.** Open a place to fly there and see a line to whatever threatens it. Pick an earthquake to see how far it is from your people.
+- **The last 24 hours.** Drag the time bar to replay earthquakes and fires.
+- Night is dark where it is night now, from the real position of the sun.
+
+Warning areas are drawn for Korea, the United States, Japan and the 39 MeteoAlarm countries. Korean zones come without outlines, so the towns inside are shown as dots. Japan is drawn by forecast area, which is wider than a municipality; a chosen place is checked by municipality.
+
+## The rain experiment
+
+Rain of 10 to 150 mm an hour falls for three hours on the real ground around a place, about 8 km across in Korea. The browser itself solves the two-dimensional shallow water equations (local inertial form), which move water by its pressure and the friction of the ground.
+
+`node --test tests/flood.test.mjs` checks that:
+
+- a still lake over uneven ground is unchanged after an hour, to a billionth of a metre;
+- the rain that fell equals the water left plus the water that ran off;
+- the depth under steady rain on a slope is within 5% of Manning's equation;
+- a wave spreading over flat ground matches the exact solution (Hunter et al. 2005) to about 2 cm on average, for a wave 1.6 m deep. Its very front comes out too shallow.
+
+It was also compared with real rivers. After three hours at 50 mm an hour, 84% (Gangneung) and 87% (Cheongju) of the streams in OpenStreetMap had more than 30 cm of water within 90 m, against 43% and 40% for land in general. Much water also stands away from any stream, partly in false hollows caused by errors in the height data.
+
+**It is not a forecast or a flood map.** It leaves out water soaking into the ground, drains, banks, buildings and rivers arriving from beyond the map. Use your local authority's flood map to decide where to go. It has not been compared with records of real floods yet.
 
 ## What it checks
 
@@ -99,14 +129,21 @@ On the earthquakes used to set the thresholds it was 65% and 63%. Estimates run 
 
 Your places stay in `~/.anbu`, and the page opens only on your computer. This is all that leaves it:
 
+Places here include any spot you click on the map to check.
+
 - Coordinates of US places, to about 1 km (National Weather Service)
 - The municipality of places in Japan (JMA) and the country of places in Europe (MeteoAlarm)
 - Coordinates of every place, to about 10 km (Open-Meteo)
 - What you type when looking for a city outside Korea (Open-Meteo)
+- The area you look at on the map (NASA, EOX, AWS and OpenFreeMap, which send the map pictures). Flying to a place loads the pictures around it, which shows roughly where it is. Names are never sent.
 - If phone alerts are on, their text: name, place and danger. They pass through the ntfy server, and anyone who knows the topic can read them. Use `--server` for your own.
 
 ## Sources and terms
 
-KMA, JMA, [MeteoAlarm](https://meteoalarm.org) (warnings under terms equivalent to CC BY 4.0; region outlines state no licence, so they are not included: anbu fetches them from the [public file](https://gitlab.com/meteoalarm-pm-group/documents) the first time you check a European place and keeps them on your computer), National Weather Service, USGS, GDACS, NASA FIRMS, [Open-Meteo](https://open-meteo.com) (CC BY 4.0; the free API is for non-commercial use) and [GeoNames](https://www.geonames.org) (CC BY 4.0). Shaking follows Atkinson & Wald (2007), *Seismological Research Letters* 78(3).
+KMA, JMA, [MeteoAlarm](https://meteoalarm.org) (warnings under terms equivalent to CC BY 4.0; region outlines state no licence, so they are not included: anbu fetches them from the [public file](https://gitlab.com/meteoalarm-pm-group/documents) the first time you check a European place and keeps them on your computer), National Weather Service, USGS, GDACS, NASA FIRMS, [Open-Meteo](https://open-meteo.com) (CC BY 4.0; the free API is for non-commercial use) and [GeoNames](https://www.geonames.org) (CC BY 4.0). 
+
+Map: [MapLibre GL JS](https://maplibre.org) (BSD-3, included), [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), [Sentinel-2 cloudless](https://s2maps.eu) by EOX (2016 edition, CC BY 4.0), NASA GIBS for Blue Marble and IMERG, [OpenFreeMap](https://openfreemap.org) © OpenMapTiles © OpenStreetMap contributors, country outlines from [Natural Earth](https://www.naturalearthdata.com) (public domain), warning areas from the National Weather Service and JMA. The typeface is [Pretendard](https://github.com/orioncactus/pretendard) (OFL 1.1, included). The close-up satellite pictures are from 2016, so a place may look different now.
+
+Shaking follows Atkinson & Wald (2007), *Seismological Research Letters* 78(3). The water follows Bates et al. (2010), *Journal of Hydrology* 387, and de Almeida et al. (2012), *Water Resources Research* 48.
 
 Code under the [MIT License](LICENSE).

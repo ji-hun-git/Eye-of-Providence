@@ -32,7 +32,7 @@ class DemoChecker:
         quake = Hazard("kmaq:demo", "quake", NOTE, {"ko": "규모 3.1 지진", "en": "Magnitude 3.1 earthquake"},
                        {"ko": "강원 양양군 남쪽 5km 지역, 24km 거리. 관측 진도 3: 일부만 느끼는 약한 흔들림.",
                         "en": "24 km away. Measured intensity 3: weak, felt by few people."},
-                       "kmaq", "https://www.weather.go.kr", True, ago(190), distance_km=24)
+                       "kmaq", "https://www.weather.go.kr", True, ago(190), distance_km=24, at=(37.95, 128.66))
         wind = Hazard("nws:Wind Advisory:demo", "wind", WATCH, {"ko": "강풍 (Wind Advisory)", "en": "Wind Advisory"},
                       {"ko": "Wind Advisory until 5:00PM EST by NWS Buffalo NY", "en": "Wind Advisory until 5:00PM EST by NWS Buffalo NY"},
                       "nws", "https://www.weather.gov/alerts", True, ago(95),

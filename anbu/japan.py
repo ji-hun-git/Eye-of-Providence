@@ -58,6 +58,12 @@ def office(code: str) -> str:
     return code
 
 
+def kept_up(clock: str, now: datetime) -> None:
+    updated = datetime.fromisoformat(json.loads(clock)["latestControlDatetime"])
+    if now - updated > timedelta(hours=24):  # some office in Japan issues something every day
+        raise Unreadable(f"the JMA warnings stopped updating at {updated:%Y-%m-%d %H:%M} UTC")
+
+
 class JMA(Source):
     id = "jma"
     url = "https://www.jma.go.jp/bosai/warning/"
@@ -80,6 +86,15 @@ class JMA(Source):
     GRADES = {5: ("특별경보", "emergency warning"), 4: ("위험경보", "urgent warning"), 3: ("경보", "warning"),
               2: ("주의보", "advisory"), 1: ("주의보", "advisory")}
 
+    @classmethod
+    def title(cls, name: str, grade: int) -> tuple[str, dict[str, str]]:
+        if name in cls.NAMES:
+            ko, en, kind = cls.NAMES[name]
+        else:
+            kind, (ko, en) = name, kind_name(name).values()
+        g = cls.GRADES[grade]
+        return kind, {"ko": f"{ko} {g[0]}", "en": f"{en} {g[1]}".capitalize()}
+
     def covers(self, place):
         return place.country == "JP"
 
@@ -94,9 +109,7 @@ class JMA(Source):
 
     @staticmethod
     def parse(warnings: str, clock: str, tsunami: str, code: str, now: datetime) -> dict:
-        updated = datetime.fromisoformat(json.loads(clock)["latestControlDatetime"])
-        if now - updated > timedelta(hours=24):  # some office in Japan issues something every day
-            raise Unreadable(f"the JMA warnings stopped updating at {updated:%Y-%m-%d %H:%M} UTC")
+        kept_up(clock, now)
         found, seen = [], False
         for bulletin in json.loads(warnings):  # one per family of hazards, each with its own latest state
             for item in bulletin["warning"].get("class20Items", []):
@@ -115,14 +128,10 @@ class JMA(Source):
         out = []
         for w in data["warnings"]:
             name, grade = self.CODES.get(w["code"], ("other", 2))
-            if name in self.NAMES:
-                ko, en, kind = self.NAMES[name]
-            else:
-                kind, (ko, en) = name, kind_name(name).values()
-            g = self.GRADES[grade]
+            kind, title = self.title(name, grade)
             out.append(Hazard(
                 key=f"jma:{name}", kind=kind, level=ACT if grade >= 3 else WATCH if grade == 2 else NOTE,
-                title={"ko": f"{ko} {g[0]}", "en": f"{en} {g[1]}".capitalize()},
+                title=title,
                 detail={"ko": f"일본 기상청 발표: {w['text']}", "en": f"From the JMA: {w['text']}"},
                 source=self.id, url=f"{self.url}#area_type=class20s&area_code={municipality(place)}",
                 official=True, issued=w["issued"]))

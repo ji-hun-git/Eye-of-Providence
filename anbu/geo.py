@@ -28,6 +28,25 @@ def edge_km(lat: float, lon: float, rings) -> float:
     return 0.0 if inside else near
 
 
+def nest(rings) -> list:
+    """Loose rings as GeoJSON MultiPolygon coordinates: outlines, each with its own holes."""
+    def area(r):
+        return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1]))) / 2
+
+    def inside(p, r):
+        x, y, hit = *p, False
+        for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1]):
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                hit = not hit
+        return hit
+
+    parts: list[list] = []
+    for ring in sorted((list(map(tuple, r)) for r in rings), key=area, reverse=True):
+        outer = next((p for p in reversed(parts) if inside(ring[0], p[0]) and not any(inside(ring[0], h) for h in p[1:])), None)
+        parts.append([ring]) if outer is None else outer.append(ring)
+    return [[r if r[0] == r[-1] else [*r, r[0]] for r in p] for p in parts]
+
+
 def shaking(magnitude: float, distance: float, depth: float = 10.0) -> float:
     """Estimated shaking (Modified Mercalli, 1 to 10) at `distance` km from the epicentre.
 

@@ -24,6 +24,7 @@ SOURCE = {
     "usgs": {"ko": "지진 (USGS)", "en": "Earthquakes (USGS)"},
     "gdacs": {"ko": "태풍·홍수·화산 (GDACS)", "en": "Cyclones, floods, volcanoes (GDACS)"},
     "firms": {"ko": "위성 화재 감지 (NASA)", "en": "Satellite fire detections (NASA)"},
+    "rain": {"ko": "비·눈 위성 관측 (NASA IMERG)", "en": "Rain and snow from orbit (NASA IMERG)"},
     "air": {"ko": "초미세먼지 (Open-Meteo)", "en": "Fine dust (Open-Meteo)"},
 }
 
