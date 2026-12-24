@@ -1,3 +1,5 @@
+import threading
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -95,6 +97,28 @@ class Honest(unittest.TestCase):
         self.run_check(s)
         self.again()
         self.assertEqual(s.calls, 1)
+
+    def test_a_partial_answer_keeps_its_danger_but_is_not_clear(self):
+        s = Fake(level=NOTE)
+        s.gap = lambda data, place, now: "one area unknown"
+        r = self.run_check(s)
+        self.assertEqual((r.state, len(r.hazards)), ("unknown", 1))
+
+    def test_a_slow_source_does_not_hold_up_the_rest(self):
+        slow, go = Fake("eu"), threading.Event()
+        slow.load = lambda place: go.wait(20) and None
+        self.checker = Checker([slow, Fake(level=WATCH)], self.clock, patience=0.2)
+        self.addCleanup(go.set)
+        r = self.again()
+        self.assertEqual(([s.status for s in r.sources], r.state), (["loading", "ok"], "watch"))
+        self.checker.sources[1].level = None
+        self.checker.cache.pop("usgs")
+        started = time.monotonic()
+        self.assertEqual(self.again().state, "unknown", "still loading is not clear")
+        self.assertLess(time.monotonic() - started, 0.15, "and it does not wait all over again")
+        go.set()
+        self.checker.patience = 5
+        self.assertEqual(self.again().state, "clear")
 
 
 class Messages(unittest.TestCase):

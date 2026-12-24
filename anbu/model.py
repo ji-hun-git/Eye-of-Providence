@@ -37,7 +37,7 @@ class Hazard:
 @dataclass
 class SourceResult:
     id: str
-    status: str                   # ok, stale, failed, unsupported
+    status: str                   # ok, stale, failed, unsupported, loading
     checked_at: datetime | None = None
     error: str = ""
     hazards: list[Hazard] = field(default_factory=list)

@@ -49,7 +49,7 @@ def show(reports, lang: str) -> None:
 def cmd_add(a, store) -> int:
     found = places.search(a.query, a.lang)
     if not found:
-        print("찾지 못했습니다." if a.lang == "ko" else "Nothing found.")
+        print("찾지 못했습니다. 해외 도시는 영어 이름으로도 찾아보세요." if a.lang == "ko" else "Nothing found.")
         return 1
     if len(found) > 1 and not a.pick:
         print("여러 곳이 있습니다. --pick 번호로 골라 주세요." if a.lang == "ko" else "Several places match. Choose one with --pick N.")
@@ -148,7 +148,7 @@ def cmd_notify(a, store) -> int:
         print("먼저 anbu notify on 을 실행하세요." if ko else "Run anbu notify on first.")
         return 1
     else:
-        notify.send({"title": "안부" if ko else "anbu", "level": 0,
+        notify.send({"title": "섭리의 눈" if ko else "Eye of Providence", "level": 0,
                      "message": "알림이 잘 도착했습니다." if ko else "Alerts are working."}, now["topic"], now["server"])
         print("보냈습니다. 휴대폰을 확인하세요." if ko else "Sent. Check your phone.")
     return 0
@@ -164,7 +164,7 @@ def cmd_serve(a, store) -> int:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        pass
+        os._exit(0)  # do not wait for sources that are still loading
     return 0
 
 

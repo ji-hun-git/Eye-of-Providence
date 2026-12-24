@@ -43,6 +43,22 @@ class Match(unittest.TestCase):
         self.check("in", "전남광주통합특별시", "광주광역시", "북구")
         self.check("in", "전남광주(광주동부, 목포)", "전라남도", "목포시")
 
+    def test_merged_province_as_warnings_now_write_it(self):
+        """December 2026 wording. While it was unknown, one such warning left the whole country unsure."""
+        text = "서해5도(백령도.대청도),전북자치도(군산어청도),전남광주통합시(흑산도.홍도),울릉도.독도"
+        self.check("part", text, "전라남도", "신안군")
+        self.check("in", text, "경상북도", "울릉군")
+        for place in (("서울특별시", "중구"), ("전라남도", "목포시"), ("광주광역시", "북구"), ("인천광역시", "강화군")):
+            self.check(None, text, *place)
+        self.check("in", "전남광주통합시(광주)", "광주광역시", "북구")
+        self.check(None, "전남광주통합시(광주)", "전라남도", "목포시")
+        self.check(None, "전남광주통합시(전라남도)", "광주광역시", "북구")
+
+    def test_islands_named_inside_a_zone(self):
+        self.check("part", "서해5도(백령도.대청도)", "인천광역시", "옹진군")
+        self.check(None, "서해5도(백령도.대청도)", "인천광역시", "강화군")
+        self.check("part", "서해5도", "인천광역시", "강화군")
+
     def test_exclusions(self):
         self.check("in", "전라남도(거문도.초도 제외)", "전라남도", "목포시")
         self.check("part", "전라남도(거문도.초도 제외)", "전라남도", "여수시")
@@ -51,6 +67,7 @@ class Match(unittest.TestCase):
 
     def test_sea_zones_cover_no_home(self):
         self.check(None, "동해중부먼바다(동해중부바깥먼바다)", G, "강릉시")
+        self.check(None, "동해중부전해상", G, "강릉시")
 
     def test_unknown_zone_is_not_a_no(self):
         self.check("unsure", "경기도(새로생긴구역)", "경기도", "수원시")

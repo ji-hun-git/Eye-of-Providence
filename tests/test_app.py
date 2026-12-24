@@ -9,8 +9,9 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest import mock
 
-from anbu import notify, text
+from anbu import notify, places, text
 from anbu.check import Checker
 from anbu.cli import watch_once
 from anbu.model import ACT
@@ -39,6 +40,12 @@ class Search(unittest.TestCase):
 
     def test_same_name_twice_is_offered_twice(self):
         self.assertEqual([r["admin1"] for r in search_korea("고성")[:2]], ["강원특별자치도", "경상남도"])
+
+    def test_korean_names_the_online_search_misses(self):
+        with mock.patch("anbu.places.net.get", return_value='{"results": []}') as get:
+            for name, asked in (("교토", "Kyoto"), ("암스테르담", "Amsterdam"), ("파리", "%ED%8C%8C%EB%A6%AC")):
+                places.search(name)
+                self.assertIn(f"name={asked}&", get.call_args[0][0])
 
 
 class Words(unittest.TestCase):

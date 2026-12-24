@@ -27,10 +27,10 @@ class Store:
         except FileNotFoundError:
             return {}
 
-    def write(self, name: str, data: dict) -> None:
+    def write(self, name: str, data: dict, indent: int | None = 2) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
         tmp = self.folder / f"{name}.{secrets.token_hex(4)}.tmp"
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
         os.replace(tmp, self.folder / name)
 
     def places(self) -> list[Place]:

@@ -14,35 +14,16 @@ from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 
 from anbu import krzones, net
+from anbu.base import Source, Unreadable, after_quake
 from anbu.geo import distance_km, shaking
-from anbu.model import ACT, NOTE, WATCH, Hazard, Place
+from anbu.europe import FEEDS, MeteoAlarm
+from anbu.japan import JMA
+from anbu.model import ACT, NOTE, WATCH, Hazard
+from anbu.quakes import JMAQuake, KMAQuake
 from anbu.text import kind_name
 
 UTC = timezone.utc
 US = {"US", "PR", "GU", "VI", "AS", "MP"}
-
-
-class Unreadable(Exception):
-    """The source answered, but not with something we can trust."""
-
-
-class Source:
-    id = ""
-    ttl = 300          # seconds before asking again
-    max_age = 3600     # seconds an old answer may stand in for a failed one
-    url = ""
-
-    def covers(self, place: Place) -> bool:
-        return True
-
-    def cache_key(self, place: Place) -> str:
-        return self.id
-
-    def load(self, place: Place):
-        raise NotImplementedError
-
-    def hazards(self, data, place: Place, now: datetime) -> list[Hazard]:
-        raise NotImplementedError
 
 
 # ── Korea ────────────────────────────────────────────────────────────────
@@ -204,7 +185,7 @@ class NoLocal(Source):
     id = "local"
 
     def covers(self, place):
-        return place.country not in US | {"KR"}
+        return place.country not in US | {"KR", "JP"} | FEEDS.keys()
 
 
 # ── Everywhere ───────────────────────────────────────────────────────────
@@ -245,7 +226,8 @@ class USGS(Source):
                     WATCH: ("실내에서 많은 사람이 느끼는 흔들림", "felt by many people indoors"),
                     NOTE: ("일부만 느끼는 약한 흔들림", "weak, felt by few people")}[level]
             out.append(Hazard(
-                key=f"usgs:{f['id']}", kind="quake", level=level,
+                key=f"usgs:{f['id']}", kind="quake",
+                level=after_quake(level, mmi >= 7, now - datetime.fromtimestamp(p["time"] / 1000, UTC)),
                 title={"ko": f"규모 {p['mag']:.1f} 지진", "en": f"Magnitude {p['mag']:.1f} earthquake"},
                 detail={"ko": f"{d:,.0f}km 떨어진 곳에서 발생. 추정 진도 {mmi:.0f}: {felt[0]}.",
                         "en": f"{d:,.0f} km away. Estimated intensity {mmi:.0f}: {felt[1]}."},
@@ -388,4 +370,4 @@ class Air(Source):
             source=self.id, url=self.url, issued=data["time"] + "+00:00")]
 
 
-ALL: list[Source] = [KMA(), NWS(), NoLocal(), USGS(), GDACS(), FIRMS(), Air()]
+ALL: list[Source] = [KMA(), JMA(), MeteoAlarm(), NWS(), NoLocal(), KMAQuake(), JMAQuake(), USGS(), GDACS(), FIRMS(), Air()]

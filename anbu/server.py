@@ -96,5 +96,5 @@ class Handler(BaseHTTPRequestHandler):
 
 def make(port: int = 8425, demo: bool = False, store: Store | None = None, checker=None) -> ThreadingHTTPServer:
     handler = type("Bound", (Handler,), {
-        "store": store or Store(), "demo": demo, "checker": checker or (DemoChecker() if demo else Checker())})
+        "store": store or Store(), "demo": demo, "checker": checker or (DemoChecker() if demo else Checker(patience=6))})
     return ThreadingHTTPServer(("127.0.0.1", port), handler)

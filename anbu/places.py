@@ -12,6 +12,17 @@ from anbu import net
 # Incheon was redrawn in July 2026; the KMA's zones still use the old districts.
 ALIAS = {"영종구": "인천 중구", "제물포구": "인천 동구", "검단구": "인천 서구"}
 
+# Korean names the online search does not know, or answers with an airport.
+WORLD = {
+    "교토": "Kyoto", "고베": "Kobe", "나하": "Naha", "센다이": "Sendai", "벳푸": "Beppu", "나라": "Nara", "선전": "Shenzhen",
+    "톈진": "Tianjin", "천진": "Tianjin", "다롄": "Dalian", "대련": "Dalian", "옌지": "Yanji", "연길": "Yanji", "시안": "Xi'an",
+    "서안": "Xi'an", "청두": "Chengdu", "성도": "Chengdu", "북경": "Beijing", "상해": "Shanghai", "심양": "Shenyang",
+    "호찌민": "Ho Chi Minh City", "호치민": "Ho Chi Minh City", "나트랑": "Nha Trang", "냐짱": "Nha Trang", "하이퐁": "Haiphong",
+    "푸껫": "Phuket", "푸켓": "Phuket", "발리": "Denpasar", "암스테르담": "Amsterdam", "빈": "Vienna", "비엔나": "Vienna",
+    "베네치아": "Venice", "베니스": "Venice", "키이우": "Kyiv", "키예프": "Kyiv", "엘에이": "Los Angeles", "LA": "Los Angeles",
+    "새너제이": "San Jose", "샌디에이고": "San Diego", "하와이": "Honolulu", "괌": "Hagåtña",
+}
+
 
 @lru_cache(maxsize=1)
 def korea() -> list[tuple]:
@@ -67,7 +78,7 @@ def search_world(query: str, lang: str = "ko") -> list[dict]:
     return [{"name": r["name"], "where": ", ".join(x for x in (r.get("admin1"), r.get("country")) if x),
              "lat": r["latitude"], "lon": r["longitude"], "country": r.get("country_code", ""),
              "admin1": r.get("admin1", ""), "admin2": r.get("admin2", "")}
-            for r in results if r.get("country_code") != "KR"]
+            for r in results if r.get("country_code") != "KR" and r.get("feature_code") not in ("AIRP", "AIRF", "RSTN")]
 
 
 def search(query: str, lang: str = "ko") -> list[dict]:
@@ -75,6 +86,9 @@ def search(query: str, lang: str = "ko") -> list[dict]:
     if not query:
         return []
     here = search_korea(query)
-    if here and re.search(r"[가-힣]", query):
+    if here and re.search(r"[가-힣]", query) and query not in WORLD:
         return here
-    return (here + search_world(query, lang))[:30]
+    found = search_world(WORLD.get(query, query), lang)
+    if lang == "ko" and query in WORLD and found and not re.search(r"[가-힣]", found[0]["name"]):
+        found[0]["name"] = query  # it only had a romanised name
+    return (here + found)[:30]

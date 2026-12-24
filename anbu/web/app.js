@@ -6,16 +6,17 @@ const T = {
     act: n => `지금 연락해 볼 곳이 ${n}곳 있어요`, watch: n => `조심해야 할 곳이 ${n}곳 있어요`,
     unknown: n => `다 확인하지 못한 곳이 ${n}곳 있어요`, clear: '모두 확인했고, 알려진 위험이 없어요',
     checked: t => `${t} 확인. 5분마다 다시 확인해요.`, demo: '예시 화면입니다. 여기 나오는 사람과 위험은 모두 지어낸 것입니다.',
-    offline: '안부 프로그램과 연결이 끊겼어요. 아래 내용은 지금 상황이 아닐 수 있어요.',
+    offline: '섭리의 눈 프로그램과 연결이 끊겼어요. 아래 내용은 지금 상황이 아닐 수 있어요.',
     cut: '연결 끊김', todo: '지금 할 일', issuer: '발표 기관 안내', general: '일반 행동요령', guide: '행동요령 더 보기', source: '출처',
     failed: s => `${s}: 확인하지 못했어요. 위험이 없다는 뜻이 아니에요.`,
+    waiting: s => `${s}: 아직 받는 중이에요. 잠시 뒤 다시 확인해요.`,
     unsupported: '이 나라의 공식 경보는 아직 읽지 못해요. 현지 기관 안내를 직접 확인해 주세요.',
     ask: '안부 묻기', copied: '메시지를 복사했어요', sources: (a, b) => `정보원 ${b}곳 중 ${a}곳 확인`,
-    st: { ok: '확인함', stale: '이전 자료', failed: '확인 못 함', unsupported: '지원 안 함' },
+    st: { ok: '확인함', stale: '이전 자료', failed: '확인 못 함', unsupported: '지원 안 함', loading: '받는 중' },
     remove: '이 장소 지우기', sure: '한 번 더 누르면 지워요',
     add: '장소 추가', who: '누구', where: '어디 (시·군·구, 읍·면·동, 해외 도시)', find: '찾기', whoEx: '엄마', whereEx: '강릉',
-    pick: '맞는 곳을 골라 주세요', none: '찾지 못했어요. 다른 이름으로 찾아보세요.', fail: '장소 검색에 연결하지 못했어요.',
-    foot: '안부는 재난문자나 공식 경보를 대신하지 않습니다. 위급하면 119(한국)나 현지 긴급번호로 연락하세요.',
+    pick: '맞는 곳을 골라 주세요', none: '찾지 못했어요. 해외 도시는 영어 이름으로도 찾아보세요.', fail: '장소 검색에 연결하지 못했어요.',
+    foot: '섭리의 눈은 재난문자나 공식 경보를 대신하지 않습니다. 위급하면 119(한국)나 현지 긴급번호로 연락하세요.',
     min: n => n < 1 ? '방금' : n < 60 ? `${n}분 전` : n < 1440 ? `${Math.floor(n / 60)}시간 전` : `${Math.floor(n / 1440)}일 전`,
   },
   en: {
@@ -25,16 +26,17 @@ const T = {
     unknown: n => n === 1 ? 'One place could not be fully checked' : `${n} places could not be fully checked`,
     clear: 'Everything was checked. No known danger.',
     checked: t => `Checked ${t}. Checks again every 5 minutes.`, demo: 'This is a demo. The people and dangers here are made up.',
-    offline: 'The connection to anbu is lost. What you see below may be out of date.',
+    offline: 'The connection to Eye of Providence is lost. What you see below may be out of date.',
     cut: 'Connection lost', todo: 'What to do now', issuer: 'From the issuing office', general: 'General advice', guide: 'More safety advice', source: 'Source',
     failed: s => `${s}: could not check. This does not mean there is no danger.`,
-    unsupported: 'anbu cannot read official warnings for this country yet. Please check with the local authority.',
+    waiting: s => `${s}: still loading. Checking again in a moment.`,
+    unsupported: 'Eye of Providence cannot read official warnings for this country yet. Please check with the local authority.',
     ask: 'Check in', copied: 'Message copied', sources: (a, b) => `${a} of ${b} sources answered`,
-    st: { ok: 'Checked', stale: 'Older answer', failed: 'Could not check', unsupported: 'Not supported' },
+    st: { ok: 'Checked', stale: 'Older answer', failed: 'Could not check', unsupported: 'Not supported', loading: 'Loading' },
     remove: 'Remove this place', sure: 'Press again to remove',
     add: 'Add a place', who: 'Who', where: 'Where (city or district)', find: 'Find', whoEx: 'Mum', whereEx: 'Buffalo',
     pick: 'Choose the right one', none: 'Nothing found. Try another name.', fail: 'Could not reach the place search.',
-    foot: 'anbu does not replace official emergency alerts. In an emergency, call your local emergency number.',
+    foot: 'Eye of Providence does not replace official emergency alerts. In an emergency, call your local emergency number.',
     min: n => n < 1 ? 'just now' : n < 60 ? `${n} min ago` : n < 1440 ? `${Math.floor(n / 60)} h ago` : `${Math.floor(n / 1440)} d ago`,
   },
 };
@@ -44,6 +46,7 @@ let lang = localStorage.getItem('anbu.lang') || (navigator.language.startsWith('
 let last = null;
 let asked = 0;
 let lost = false;
+let again = 0;
 
 /** Text always goes in as text: warnings come from outside. */
 function el(tag, cls, ...kids) {
@@ -96,6 +99,7 @@ function place(p, demo) {
   if (p.hazards.length) li.append(el('ul', 'hazards', ...p.hazards.map(h => hazard(h, p.guide))));
   for (const s of p.sources) {
     if (s.status === 'failed') li.append(el('p', 'gap', t.failed(s.name)));
+    if (s.status === 'loading') li.append(el('p', 'gap', t.waiting(s.name)));
     if (s.status === 'unsupported') li.append(el('p', 'gap', t.unsupported));
   }
   const loud = p.state === 'act' || p.state === 'watch';
@@ -129,7 +133,7 @@ function place(p, demo) {
 function words() {
   const t = T[lang];
   document.documentElement.lang = lang;
-  document.title = lang === 'ko' ? '안부' : 'anbu';
+  document.title = $('brand').textContent = lang === 'ko' ? '섭리의 눈' : 'Eye of Providence';
   $('lang').textContent = t.other; $('add-title').textContent = t.add;
   $('who-label').textContent = t.who; $('where-label').textContent = t.where; $('find').textContent = t.find;
   $('who').placeholder = t.whoEx; $('where').placeholder = t.whereEx; $('foot').textContent = t.foot;
@@ -162,6 +166,8 @@ async function load() {
     if (mine !== asked) return;
     last = data;
     lost = false;
+    clearTimeout(again);
+    if (data.places.some(p => p.sources.some(s => s.status === 'loading'))) again = setTimeout(load, 8000);
   } catch {
     if (mine !== asked) return;
     lost = true;
